@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Bank Exam Quiz</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f6f9;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+}
+
+/* ========================= */
+/* TIMER AREA */
+/* ========================= */
+
+#timer-container{
+    position:sticky;
+    top:0;
+    z-index:100;
+    background:#f4f6f9;
+    padding-bottom:10px;
+}
+
+#timer{
+    background:#222;
+    color:white;
+    padding:15px;
+    text-align:center;
+    font-size:22px;
+    border-radius:10px;
+    margin-bottom:10px;
+}
+
+.timer-buttons{
+    text-align:center;
+}
+
+#pauseBtn,
+#resumeBtn{
+    padding:10px 20px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+    margin:5px;
+}
+
+#pauseBtn{
+    background:#ff9800;
+    color:white;
+}
+
+#resumeBtn{
+    background:#28a745;
+    color:white;
+}
+
+.question{
+    background:white;
+    padding:20px;
+    margin-bottom:20px;
+    border-radius:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.question h3{
+    margin-bottom:15px;
+}
+
+.option{
+    display:block;
+    padding:12px;
+    margin:10px 0;
+    border:1px solid #ccc;
+    border-radius:8px;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.option:hover{
+    background:#f0f0f0;
+}
+
+.selected{
+    background:#cfe2ff;
+    border:2px solid #0d6efd;
+}
+
+.mark-btn{
+    margin-top:10px;
+    padding:8px 15px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    background:#ff9800;
+    color:white;
+}
+
+.marked{
+    background:#ffcc80 !important;
+}
+
+.review-marked{
+    background:#e0e0e0 !important;
+    border:2px solid #9e9e9e;
+}
+
+.clear-btn{
+    margin-top:10px;
+    margin-left:10px;
+    padding:8px 15px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    background:#dc3545;
+    color:white;
+}
+
+.submit-btn{
+    width:100%;
+    padding:15px;
+    font-size:20px;
+    border:none;
+    border-radius:10px;
+    background:#28a745;
+    color:white;
+    cursor:pointer;
+    margin-top:20px;
+}
+
+.result-box{
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    text-align:center;
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+.review-btn{
+    padding:12px 20px;
+    margin-top:20px;
+    border:none;
+    border-radius:10px;
+    background:#007bff;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+}
+
+.review-question{
+    background:white;
+    padding:20px;
+    margin:20px 0;
+    border-radius:12px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.correct{
+    color:green;
+    font-weight:bold;
+}
+
+.wrong{
+    color:red;
+    font-weight:bold;
+}
+
+.unanswered{
+    color:orange;
+    font-weight:bold;
+}
+
+.correct-answer{
+    background:#d4edda;
+    padding:10px;
+    border-radius:8px;
+    margin-top:10px;
+}
+
+.disabled-option{
+    pointer-events:none;
+    opacity:0.6;
+}
+
+.disabled-btn{
+    opacity:0.6;
+    cursor:not-allowed;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Bank Exam MCQ Quiz</h1>
+
+<!-- ========================= -->
+<!-- TIMER -->
+<!-- ========================= -->
+
+<div id="timer-container">
+
+    <div id="timer">
+        Time Left: 20:00
+    </div>
+
+    <div class="timer-buttons">
+
+        <button id="pauseBtn" onclick="pauseTimer()">
+            Pause
+        </button>
+
+        <button id="resumeBtn" onclick="resumeTimer()" disabled>
+            Resume
+        </button>
+
+    </div>
+
+</div>
+
+<div id="quiz"></div>
+
+<button class="submit-btn" onclick="submitQuiz()">
+Submit Quiz
+</button>
+
+</div>
+
+<script>
+
+// ===============================
+// QUESTIONS AREA
+// ===============================
+
+const questions = [
+
+{q:"Union Minister Jyotiraditya M. Scindia, while working with the Ministry of Development of North Eastern Region (MDoNER), launched a ₹175 crore mission aimed at strengthening coffee cultivation, farmer livelihoods, and positioning a northeastern state as a premium coffee-producing region in India. Under this initiative, Arabica and Robusta coffee clusters were identified in Kohima district and other regions. Which of the following states is associated with the ‘Coffee of Nagaland’ mission?", options:["Mizoram","Nagaland","Meghalaya","Arunachal Pradesh"], answer:1},
+
+{q:"Under the ‘Coffee of Nagaland’ initiative launched to strengthen India’s coffee ecosystem in the North-East, Touphema village in Kohima district was selected for Arabica coffee cultivation, while another district was identified for Robusta coffee. Which among the following districts was selected for Robusta coffee cultivation?", options:["Dimapur","Wokha","Mon","Ghoto-ving"], answer:3},
+
+{q:"The National Institute of Open Schooling (NIOS), under the Department of School Education and Literacy (DoSEL), held a high-level review meeting focused on reconnecting out-of-school children, especially in the 14–18 age group, with formal education under the National Education Policy (NEP) 2020. Who chaired this review meeting?", options:["Dharmendra Pradhan","Sanjay Kumar","Anita Karwal","Vineet Joshi"], answer:1},
+
+{q:"The National Institute of Open Schooling (NIOS) initiative under the Ministry of Education (MoE) aims to reconnect out-of-school children through flexible education systems. According to the data discussed during the review meeting, out of every 100 children entering Class I, only how many children reach Class XII?", options:["58","62","67","71"], answer:1},
+
+{q:"Union Minister Rajnath Singh laid the foundation stone for the Advanced Medium Combat Aircraft (AMCA) programme facility in Andhra Pradesh. The AMCA programme is being developed under which organisation?", options:["Hindustan Aeronautics Limited (HAL)","Bharat Electronics Limited (BEL)","Aeronautical Development Agency (ADA)","Defence Research and Development Organisation (DRDO) directly"], answer:2},
+
+{q:"The AMCA programme facility foundation was laid at a location in Andhra Pradesh where a major naval systems manufacturing facility was also inaugurated. In which district was this defence-related event held?", options:["Visakhapatnam district","Chittoor district","Sri Sathya Sai district","Kurnool district"], answer:2},
+
+{q:"The AMCA programme facility announced by the Government of India involves a major investment aimed at strengthening indigenous fighter aircraft capability. What is the approximate investment associated with this programme?", options:["₹10,500 crore","₹15,000 crore","₹18,200 crore","₹22,000 crore"], answer:1},
+
+{q:"The United States Department of State approved Foreign Military Sales (FMS) sustainment packages for India involving Apache helicopters and ultra-light howitzers. Which helicopter platform was included in this approval?", options:["CH-47 Chinook","AH-64E Apache","MH-60R Seahawk","Apache Guardian Block III only"], answer:1},
+
+{q:"The United States approved a military sustainment package worth approximately USD 131 million specifically related to long-term support for which artillery system used by India?", options:["K9 Vajra-T","Pinaka Multi Barrel Rocket Launcher","M777 ultra-light howitzers","Dhanush artillery guns"], answer:2},
+
+{q:"The sustainment support package for India’s AH-64E Apache attack helicopters approved under the Foreign Military Sales (FMS) route involved participation from major defence contractors. Which of the following companies was one of the contractors mentioned?", options:["Raytheon Technologies","Boeing Company","Northrop Grumman","General Dynamics"], answer:1},
+
+{q:"The Reserve Bank of India (RBI) issued revised directions relating to the Investment Fluctuation Reserve (IFR) applicable to various categories of banks and regulated entities. What is the primary purpose of maintaining the IFR?", options:["To improve rural credit penetration","To absorb losses arising from market-to-market valuation changes","To support priority sector lending obligations","To finance capital expenditure of banks"], answer:1},
+
+{q:"Under the revised RBI directions related to Investment Fluctuation Reserve (IFR), banks create the reserve out of which source?", options:["Gross Non-Performing Assets (GNPA) provisions","Share premium reserves","Their profits","Cash Reserve Ratio (CRR) balances"], answer:2},
+
+{q:"The Reserve Bank of India imposed several restrictions on Nagar Sahakari Bank due to deteriorating financial conditions and supervisory concerns. This cooperative bank is located in which state?", options:["Madhya Pradesh","Uttar Pradesh","Rajasthan","Bihar"], answer:1},
+
+{q:"Following regulatory action by the RBI on Nagar Sahakari Bank Limited, customers were subjected to withdrawal restrictions for a period of six months. What was the maximum withdrawal limit allowed per depositor?", options:["₹5,000","₹25,000","₹10,000","₹50,000"], answer:2},
+
+{q:"Despite restrictions imposed on Nagar Sahakari Bank by the Reserve Bank of India, depositors continued to remain eligible for insurance coverage under the Deposit Insurance and Credit Guarantee Corporation (DICGC). What is the maximum deposit insurance amount available?", options:["₹2 lakh","₹3 lakh","₹5 lakh","₹10 lakh"], answer:2},
+
+{q:"Viyona Fintech India Private Limited secured certification from the National Payments Corporation of India (NPCI) for multiple payment infrastructures including UPI, IMPS, and IMB integrations. What does IMPS stand for?", options:["Immediate Money Payment Service","Instant Mobile Processing System","Immediate Payment Service","Interbank Monetary Payment Structure"], answer:2},
+
+{q:"Which of the following payment infrastructures certified by NPCI for Viyona Fintech India Private Limited is specifically associated with interoperable mobile banking integrations?", options:["UPI","NEFT","IBMB","RTGS"], answer:2},
+
+{q:"Google and Blackstone announced a joint venture aimed at establishing an Artificial Intelligence (AI) cloud infrastructure company with Blackstone as the investment partner. Which executive was appointed as the Chief Executive Officer (CEO) of this venture?", options:["Thomas Kurian","Sundar Pichai","Benjamin Treynor Sloss","Ruth Porat"], answer:2},
+
+{q:"The AI cloud infrastructure joint venture announced by Google and Blackstone is expected to use TPU infrastructure. In the context of Google’s technology ecosystem, TPU refers to:", options:["Tensor Processing Unit","Technical Processing Utility","Transistor Performance Unit","Total Parallel Utility"], answer:0},
+
+{q:"Google LLC and Blackstone Inc. announced a USD 5 billion AI cloud infrastructure initiative. Google LLC functions as a subsidiary of which parent company?", options:["Meta Platforms Inc.","Alphabet Inc.","OpenAI Global Holdings","DeepMind Technologies"], answer:1},
+
+{q:"Which political leader succeeded Pinarayi Vijayan as Kerala CM according to the given information?", options:["K. Surendran","V. D. Satheesan","V. Narayanan Menon Satheesan","Adoor Prakash"], answer:2},
+
+{q:"The oath-taking ceremony of Kerala’s newly elected Chief Minister was administered by the Governor of Kerala. Who among the following was the Governor mentioned?", options:["Arif Mohammed Khan","Rajendra Vishwanath Arlekar","R. N. Ravi","Thaawarchand Gehlot"], answer:1},
+
+{q:"Saurabh Vijay officially assumed charge as the Chief Executive Officer (CEO) of the Unique Identification Authority of India (UIDAI). UIDAI functions under which ministry?", options:["Ministry of Home Affairs","Ministry of Statistics and Programme Implementation","Ministry of Electronics and Information Technology (MeitY)","Ministry of Communications"], answer:2},
+
+{q:"The Unique Identification Authority of India (UIDAI), whose CEO position was assumed by Saurabh Vijay, is primarily responsible for the administration of which national identity programme?", options:["PAN digitisation programme","DigiLocker framework","Aadhaar operations","National Population Register"], answer:2},
+
+{q:"The Reserve Bank of India appointed Gunveer Singh as Executive Director (ED). He was associated with which RBI department before the appointment?", options:["Department of Regulation","Department of Economic and Policy Research","Department of Payment and Settlement Systems (DPSS)","Financial Inclusion and Development Department (FIDD)"], answer:2}
+
+{q:"According to the RBI announcement, Gunveer Singh’s responsibilities as Executive Director will include regulating and supervising which area?", options:["Cooperative banks only","Foreign exchange management","Payment systems in India","Monetary policy operations"], answer:2},
+
+{q:"TVS Motor Company announced plans to acquire up to 9.9% stake in Jana Small Finance Bank (Jana SFB). What is the estimated acquisition value mentioned for this proposed stake purchase?", options:["Around ₹210 crore","Around ₹317.5 crore","Around ₹525 crore","Around ₹780 crore"], answer:1},
+
+{q:"As part of the proposed investment in Jana Small Finance Bank (Jana SFB), TVS Motor Company planned to acquire 4.9% of the paid-up share capital through a preferential route. Approximately how much was this transaction valued at?", options:["₹93 crore","₹193.31 crore","₹231 crore","₹317 crore"], answer:1},
+
+{q:"TVS Motor Company, which announced plans to acquire stake in Jana Small Finance Bank, was originally established in which year?", options:["1908","1911","1925","1947"], answer:1},
+
+{q:"The Italian Open Tennis 2026, officially known as the Internazionali BNL d’Italia 2026, was held in Rome. Who won the men’s singles title by defeating Norway’s Casper Ruud?", options:["Carlos Alcaraz","Daniil Medvedev","Jannik Sinner","Stefanos Tsitsipas"], answer:2},
+
+{q:"At the Italian Open Tennis 2026 held in Rome, the women’s singles title was won by Ukraine’s Elina Svitolina. Which American player did she defeat in the final?", options:["Jessica Pegula","Coco Gauff","Madison Keys","Emma Navarro"], answer:1},
+
+{q:"The men’s doubles title at the Italian Open Tennis 2026 was won by Simone Bolelli and Andrea Vavassori. Which pair did they defeat in the final?", options:["Rajeev Ram and Joe Salisbury","Marcel Granollers and Horacio Zeballos","Nikola Mektic and Mate Pavic","Wesley Koolhof and Neal Skupski"], answer:1},
+
+{q:"Russia’s Diana Shnaider and Mirra Andreeva won the women’s doubles title at the Italian Open Tennis 2026. Which pair finished runners-up in the event?", options:["Coco Gauff and Jessica Pegula","Elise Mertens and Aryna Sabalenka","Cristina Bucsa and Nicole Melichar-Martinez","Barbora Krejcikova and Katerina Siniakova"], answer:2},
+
+{q:"Himachal Pradesh Governor Shiv Pratap Shukla released a Dogri-Punjabi Dictionary authored by Late Chandan Negi. The event was organised jointly by Punjabi Lekhak Sabha and which cultural institution?", options:["Sahitya Akademi","National School of Drama","Jammu and Kashmir Academy of Art, Culture and Languages (JKAACL)","Indian Council for Cultural Relations"], answer:2},
+
+{q:"The Dogri-Punjabi Dictionary released by Himachal Pradesh Governor Shiv Pratap Shukla was authored by:", options:["L. K. Sagal Hall","Chandan Negi","Rajendra Arlekar","Mirza Ghalib Foundation"], answer:1},
+
+{q:"World Telecommunication and Information Society Day (WTISD) is observed every year to highlight the role of the Internet and Information & Communication Technologies (ICTs) in improving lives and bridging the digital divide. On which date is WTISD observed annually?", options:["15 May","16 May","17 May","18 May"], answer:2},
+
+{q:"The observance of World Telecommunication and Information Society Day (WTISD) commemorates the founding of which international organisation in 1865?", options:["Universal Postal Union (UPU)","International Telecommunication Union (ITU)","World Intellectual Property Organization (WIPO)","International Maritime Organization (IMO)"], answer:1},
+
+{q:"What was the official theme for World Telecommunication and Information Society Day (WTISD) 2026?", options:["Digital Inclusion for Sustainable Humanity","Strengthening Smart Connectivity Worldwide","Digital Lifelines: Strengthening Resilience in a Connected World","Building Secure Networks for Future Generations"], answer:2},
+
+{q:"World Hypertension Day (WHD) is observed globally under the guidance of the World Health Organization (WHO) to spread awareness regarding hypertension and promote preventive healthcare. On which date is World Hypertension Day observed?", options:["7 April","17 May","21 June","1 December"], answer:1},
+
+{q:"The 2026 theme of World Hypertension Day emphasised regular blood pressure monitoring and early intervention. Which of the following correctly represents the theme?", options:["Healthy Heart, Healthy Nation","Measure Blood Pressure, Control Life","Controlling Hypertension Together: check your blood pressure regularly, defeat the silent killer!","One World Against High BP"], answer:2},
+
+{q:"The first observance of World Hypertension Day (WHD) was celebrated in which year according to the given information?", options:["1998","2001","2005","2010"], answer:2},
+
+{q:"International Day Against Homophobia, Transphobia and Biphobia (IDAHOBIT) is observed globally to raise awareness about discrimination and violence faced by LGBTQI+ communities. On which date is IDAHOBIT observed?", options:["8 March","10 December","17 May","21 May"], answer:2},
+
+{q:"Which of the following groups was specifically mentioned while describing the communities represented during the observance of International Day Against Homophobia, Transphobia and Biphobia (IDAHOBIT)?", options:["LGBTQI+ communities","BRICS social alliance","SAARC youth networks","International Migrant Forums"], answer:0},
+
+{q:"The 2026 theme for the International Day Against Homophobia, Transphobia and Biphobia (IDAHOBIT) was:", options:["Equality Beyond Borders","At the Heart of Democracy","Freedom Through Inclusion","United Against Discrimination"], answer:1},
+
+{q:"The Foreign Military Sales (FMS) sustainment package approved for India by the United States Department of State included support for helicopters operated by which arm of the Indian Armed Forces?", options:["Indian Coast Guard Aviation Wing","Indian Navy Air Squadron","Indian Air Force and Indian Army Aviation Corps (ACC) Apache fleet","Strategic Forces Command only"], answer:2},
+
+{q:"The revised RBI directions on Investment Fluctuation Reserve (IFR) specified a discontinuation timeline for the framework. From which date will the IFR framework be discontinued according to the notification?", options:["1 April 2025","31 March 2026","1 May 2026","1 January 2027"], answer:2},
+
+{q:"The AI cloud infrastructure venture jointly announced by Google LLC and Blackstone Inc. intends to establish what type of specialised company?", options:["Semiconductor fabrication company","Consumer electronics manufacturing enterprise","Artificial Intelligence cloud infrastructure company","Cyber warfare consulting organisation"], answer:2},
+
+{q:"The review meeting held by the National Institute of Open Schooling (NIOS) under the Ministry of Education focused particularly on reconnecting children from which age group who are outside the formal education system?", options:["6–10 years","10–14 years","14–18 years","18–21 years"], answer:2},
+
+{q:"The ‘Coffee of Nagaland’ mission launched under the Ministry of Development of North Eastern Region (MDoNER) aims to achieve which of the following objectives?", options:["Promote tea exports from eastern India only","Establish Nagaland exclusively as an organic spice hub","Strengthen farmers’ livelihoods and position Nagaland as a premium coffee-producing state","Develop coffee imports through ASEAN partnerships"], answer:2},
+
+{q:"The National Payments Corporation of India (NPCI) certified Viyona Fintech India Private Limited for payment infrastructures including UPI, IMPS, and IBMB integrations. What is the full form of UPI?", options:["Universal Payment Interface","Unified Payment Interface","Unified Payments Interface","Universal Payments Integration"], answer:2},
+
+];
+
+// ===============================
+// VARIABLES
+// ===============================
+
+let userAnswers = new Array(questions.length).fill(null);
+
+let markedForReview = new Array(questions.length).fill(false);
+
+let submitted = false;
+
+// ===============================
+// LOAD QUIZ
+// ===============================
+
+function loadQuiz(){
+
+    const quizDiv = document.getElementById("quiz");
+
+    questions.forEach((question,index)=>{
+
+        const qDiv = document.createElement("div");
+
+        qDiv.classList.add("question");
+
+        qDiv.id = `question_${index}`;
+
+        qDiv.innerHTML = `
+        <h3>Q${index+1}. ${question.q}</h3>
+        `;
+
+        question.options.forEach((option,optIndex)=>{
+
+            const opt = document.createElement("div");
+
+            opt.classList.add("option");
+
+            opt.innerText = option;
+
+            opt.onclick = ()=>selectOption(index,optIndex,opt);
+
+            opt.id = `q${index}_opt${optIndex}`;
+
+            qDiv.appendChild(opt);
+
+        });
+
+        // MARK BUTTON
+
+        const markBtn = document.createElement("button");
+
+        markBtn.innerText = "Mark For Review";
+
+        markBtn.classList.add("mark-btn");
+
+        markBtn.onclick = ()=>toggleMark(index,markBtn);
+
+        qDiv.appendChild(markBtn);
+
+        // CLEAR BUTTON
+
+        const clearBtn = document.createElement("button");
+
+        clearBtn.innerText = "Clear";
+
+        clearBtn.classList.add("clear-btn");
+
+        clearBtn.onclick = ()=>clearAnswer(index);
+
+        qDiv.appendChild(clearBtn);
+
+        quizDiv.appendChild(qDiv);
+
+    });
+
+}
+
+// ===============================
+// SELECT OPTION
+// ===============================
+
+function selectOption(qIndex,optIndex,element){
+
+    if(submitted) return;
+
+    userAnswers[qIndex] = optIndex;
+
+    const options = document.querySelectorAll(`[id^="q${qIndex}_opt"]`);
+
+    options.forEach(opt=>{
+        opt.classList.remove("selected");
+    });
+
+    element.classList.add("selected");
+
+}
+
+// ===============================
+// MARK FOR REVIEW
+// ===============================
+
+function toggleMark(index,button){
+
+    markedForReview[index] = !markedForReview[index];
+
+    const questionBox = document.getElementById(`question_${index}`);
+
+    if(markedForReview[index]){
+
+        button.classList.add("marked");
+
+        button.innerText = "Marked For Review";
+
+        questionBox.classList.add("review-marked");
+
+    }else{
+
+        button.classList.remove("marked");
+
+        button.innerText = "Mark For Review";
+
+        questionBox.classList.remove("review-marked");
+
+    }
+
+}
+
+// ===============================
+// CLEAR ANSWER
+// ===============================
+
+function clearAnswer(index){
+
+    if(submitted) return;
+
+    userAnswers[index] = null;
+
+    const options = document.querySelectorAll(`[id^="q${index}_opt"]`);
+
+    options.forEach(opt=>{
+        opt.classList.remove("selected");
+    });
+
+}
+
+// ===============================
+// SUBMIT QUIZ
+// ===============================
+
+function submitQuiz(){
+
+    if(submitted) return;
+
+    submitted = true;
+
+    clearInterval(timer);
+
+    let score = 0;
+
+    let correctCount = 0;
+    let wrongCount = 0;
+    let unansweredCount = 0;
+
+    questions.forEach((question,index)=>{
+
+        const userAns = userAnswers[index];
+
+        if(userAns === null){
+
+            unansweredCount++;
+
+        }
+        else if(userAns === question.answer){
+
+            score += 1;
+            correctCount++;
+
+        }
+        else{
+
+            score -= 0.25;
+            wrongCount++;
+
+        }
+
+    });
+
+    let attempted = correctCount + wrongCount;
+
+    let accuracy = attempted > 0
+    ? ((correctCount/attempted)*100).toFixed(2)
+    : 0;
+
+    document.body.innerHTML = `
+
+    <div class="container">
+
+        <div class="result-box">
+
+            <h1>Quiz Submitted ✅</h1>
+
+            <h2>Total Score: ${score.toFixed(2)}</h2>
+
+            <h3>Correct Answers: ${correctCount}</h3>
+
+            <h3>Wrong Answers: ${wrongCount}</h3>
+
+            <h3>Unanswered Questions: ${unansweredCount}</h3>
+
+            <h3>Accuracy: ${accuracy}%</h3>
+
+            <button class="review-btn" onclick="reviewAnswers()">
+            Review Answers
+            </button>
+
+            <div id="reviewSection"></div>
+
+        </div>
+
+    </div>
+
+    `;
+
+}
+
+// ===============================
+// REVIEW ANSWERS
+// ===============================
+
+function reviewAnswers(){
+
+    const reviewSection = document.getElementById("reviewSection");
+
+    let html = `<h1 style="margin-top:40px;">Review Section</h1>`;
+
+    questions.forEach((question,index)=>{
+
+        const userAns = userAnswers[index];
+
+        let status = "";
+        let marks = "";
+
+        if(userAns === null){
+
+            status = `<span class="unanswered">Unanswered</span>`;
+            marks = `0 Marks`;
+
+        }
+        else if(userAns === question.answer){
+
+            status = `<span class="correct">Correct ✅</span>`;
+            marks = `+1 Mark`;
+
+        }
+        else{
+
+            status = `<span class="wrong">Wrong ❌</span>`;
+            marks = `-0.25 Mark`;
+
+        }
+
+        html += `
+
+        <div class="review-question">
+
+            <h3>Q${index+1}. ${question.q}</h3>
+
+            <p>${status}</p>
+
+            <p><b>Marks:</b> ${marks}</p>
+
+            <p>
+            <b>Your Answer:</b>
+            ${
+                userAns === null
+                ? "Not Attempted"
+                : question.options[userAns]
+            }
+            </p>
+
+            <div class="correct-answer">
+            <b>Correct Answer:</b>
+            ${question.options[question.answer]}
+            </div>
+
+        </div>
+
+        `;
+
+    });
+
+    reviewSection.innerHTML = html;
+
+}
+
+// ===============================
+// TIMER
+// ===============================
+
+let time = 1200;
+
+let timer;
+
+let isPaused = false;
+
+function startTimer(){
+
+    timer = setInterval(()=>{
+
+        if(!isPaused){
+
+            let minutes = Math.floor(time/60);
+
+            let seconds = time%60;
+
+            document.getElementById("timer").innerText =
+            `Time Left: ${minutes}:${seconds < 10 ? '0'+seconds : seconds}`;
+
+            time--;
+
+            if(time < 0){
+
+                clearInterval(timer);
+
+                alert("Time is up! Quiz auto-submitted.");
+
+                submitQuiz();
+
+            }
+
+        }
+
+    },1000);
+
+}
+
+// ===============================
+// PAUSE TIMER
+// ===============================
+
+function pauseTimer(){
+
+    if(submitted) return;
+
+    isPaused = true;
+
+    document.getElementById("pauseBtn").disabled = true;
+
+    document.getElementById("resumeBtn").disabled = false;
+
+    // Disable options
+    document.querySelectorAll(".option").forEach(opt=>{
+        opt.classList.add("disabled-option");
+    });
+
+    // Disable buttons
+    document.querySelectorAll(".mark-btn, .clear-btn").forEach(btn=>{
+        btn.disabled = true;
+        btn.classList.add("disabled-btn");
+    });
+
+}
+// ===============================
+// RESUME TIMER
+// ===============================
+
+function resumeTimer(){
+
+    if(submitted) return;
+
+    isPaused = false;
+
+    document.getElementById("pauseBtn").disabled = false;
+
+    document.getElementById("resumeBtn").disabled = true;
+
+    // Enable options
+    document.querySelectorAll(".option").forEach(opt=>{
+        opt.classList.remove("disabled-option");
+    });
+
+    // Enable buttons
+    document.querySelectorAll(".mark-btn, .clear-btn").forEach(btn=>{
+        btn.disabled = false;
+        btn.classList.remove("disabled-btn");
+    });
+
+}
+// ===============================
+
+loadQuiz();
+
+startTimer();
+
+</script>
+
+</body>
+</html>
